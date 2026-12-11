@@ -183,7 +183,7 @@ img { max-width: 100%; display: block; }
 .step h3 { margin: 4px 0 6px; font-size: 18px; }
 .step p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
 
-.eq-card { margin-top: 28px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; overflow-x: auto; }
+.eq-card { margin-top: 28px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; overflow: visible; }
 .eq-title { font-weight: 700; font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
 .eq-note { font-size: 15px; color: var(--ink-2); margin: 4px 0 0; }
 
@@ -262,7 +262,8 @@ img { max-width: 100%; display: block; }
 /* ---------- equation rows ---------- */
 .eq-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .eq-row:last-child { border-bottom: 0; }
-.eq-row .eq { overflow-x: auto; }
+.eq-row .eq { overflow-x: auto; overflow-y: hidden; padding: 4px 0; scrollbar-width: none; }
+.eq-row .eq::-webkit-scrollbar { display: none; }
 .eq-row .eq .katex-display { margin: 0; text-align: left; }
 .eq-row p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 @media (max-width: 760px) { .eq-row { grid-template-columns: 1fr; gap: 4px; } }

@@ -97,6 +97,31 @@
     <h2 class="section-title">Abstract</h2>
     <p class="abstract">Search-augmented reasoning models suffer from unsupported intermediate claims and fail to use available evidence, even when their final answers are correct. For step-level verification, prior works rely on stochastic LLM-generated judgments, which leave undetected intermediate reasoning errors while providing limited traceability to the justification underlying each decision. This becomes particularly problematic for step-level verification, where a missed error can propagate to subsequent retrieval and reasoning.</p>
     <p class="abstract">We introduce <b>GraphRail</b>, a neurosymbolic verification framework that confines LLMs to structured triple extraction and performs alignment and diagnosis through explicit, deterministic rules. At each step, GraphRail evaluates three distinct axes per step: whether the evidence \(D\) covers the question requirements \(Q\) (\(Q \leftrightarrow D\)), whether the reasoning claim \(T\) addresses the question (\(Q \leftrightarrow T\)), and whether the reasoning is factually grounded in the evidence (\(D \leftrightarrow T\)). These comparisons diagnose six states: missing or unused evidence, unresolved question requirements, and grounded, unsupported, or conflicting claims. Experiments show highest recall and \(F_1\) in most settings, indicating that structured verification reliably detects reasoning errors with giving less room for error propagation. Its diagnoses also provide structural feedback that improves online settings. Thus, our approach demonstrates that restricting LLMs to structured extraction and verifying through explicit graph comparisons provide an effective and traceable alternative to open-ended generative judgment.</p>
+
+    <h3 class="contrib-title">Main contributions</h3>
+    <div class="contribs">
+      <div class="contrib">
+        <div class="contrib-num">1</div>
+        <div>
+          <h4>Three-axis step-level verification</h4>
+          <p>We formulate step-level verification for search agents as jointly checking whether the required evidence has been retrieved (\(Q \leftrightarrow D\)), whether the reasoning addresses the question's requirements (\(Q \leftrightarrow T\)), and whether its claims are supported by the documents available at that step (\(D \leftrightarrow T\)).</p>
+        </div>
+      </div>
+      <div class="contrib">
+        <div class="contrib-num">2</div>
+        <div>
+          <h4>GraphRail, a neurosymbolic verifier</h4>
+          <p>GraphRail confines the LLM to structured graph extraction and diagnoses errors with explicit, deterministic rules instead of an LLM-as-a-judge.</p>
+        </div>
+      </div>
+      <div class="contrib">
+        <div class="contrib-num">3</div>
+        <div>
+          <h4>Six traceable diagnostic states</h4>
+          <p>We derive six error states that give traceable diagnoses for both offline trajectory verification and online steering feedback. Failure-mode analysis and experiments on multi-hop QA benchmarks show why they are needed.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 

@@ -267,3 +267,11 @@ img { max-width: 100%; display: block; }
 .eq-row .eq .katex-display { margin: 0; text-align: left; }
 .eq-row p { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.55; }
 @media (max-width: 760px) { .eq-row { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ---------- contributions ---------- */
+.contrib-title { font-size: 20px; font-weight: 800; margin: 40px 0 16px; }
+.contribs { display: grid; gap: 14px; }
+.contrib { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; }
+.contrib-num { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.contrib h4 { margin: 4px 0 4px; font-size: 17px; }
+.contrib p { margin: 0; font-size: 15.5px; color: var(--ink-2); line-height: 1.6; }

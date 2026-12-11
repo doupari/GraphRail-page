@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraphRail: Where Search Agents Go Off the Rails</title>
+  <meta name="claude:search" content="Academic project page for the GraphRail paper on graph-grounded step-level verification of search agents. Readers browse the motivation, method figure, six diagnostic states, and tabbed result tables with an exact-match bar chart. Clean white research-paper landing page in the style of a Nerfies-like project site.">
+  <meta name="description" content="GraphRail: a neurosymbolic framework for graph-grounded step-level verification of search-augmented reasoning agents. AAAI 2027.">
+  <meta property="og:title" content="Where Search Agents Go Off the Rails: Graph-Grounded Step Level Verification">
+  <meta property="og:description" content="GraphRail confines LLMs to triple extraction and diagnoses each reasoning step with deterministic Q–D–T graph alignment rules.">
+  <meta property="og:image" content="static/images/figure2.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]});"></script>
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <a href="#top" class="brand"><span class="rail"></span>GraphRail</a>
+    <div class="navlinks">
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="container narrow center">
+    <span class="venue">AAAI 2027</span>
+    <h1 class="title"><span class="accent">GraphRail</span><br>Where Search Agents Go Off the Rails:<br class="hide-sm"> Graph-Grounded Step Level Verification</h1>
+
+    <div class="authors">
+      <span>Hyeseo Jeon<sup>1,*</sup></span>
+      <span>Seonho Yoo<sup>2,*</sup></span>
+      <span>Jay-Yoon Lee<sup>1,†</sup></span>
+    </div>
+    <div class="affils">
+      <span><sup>1</sup>Seoul National University</span>
+      <span><sup>2</sup>Korea University</span>
+    </div>
+    <div class="notes"><sup>*</sup>Equal contribution &nbsp;·&nbsp; <sup>†</sup>Corresponding author</div>
+
+    <div class="buttons">
+      <a class="btn" href="static/pdf/GraphRail_AAAI2027.pdf" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2611.06662" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>arXiv</a>
+      <a class="btn" href="https://github.com/doupari/GraphRail" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>Code</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>BibTeX</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TL;DR ============ -->
+<section class="section tldr-wrap">
+  <div class="container narrow">
+    <div class="tldr">
+      <span class="tag">TL;DR</span>
+      <p>Search agents often reach the right answer through <b>unsupported intermediate claims</b>. GraphRail uses LLMs <i>only</i> to extract triple graphs from the <span class="kq">Question</span>, retrieved <span class="kd">Documents</span>, and model's <span class="kt">Thinking</span>. It then diagnoses every reasoning step with <b>deterministic graph-alignment rules</b>, with no LLM-as-a-judge. This gives the highest recall and F<sub>6</sub> for error detection, low variance across seeds, and feedback that improves online search.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEASER ============ -->
+<section class="section" id="motivation">
+  <div class="container">
+    <div class="teaser">
+      <figure class="teaser-fig">
+        <img src="static/images/figure1.png" alt="Example where the final answer Tim Burton is correct but the spouse claim is unsupported by retrieved documents" loading="lazy">
+      </figure>
+      <div class="teaser-text">
+        <p class="eyebrow">Motivation</p>
+        <h2>A correct answer does not mean grounded reasoning</h2>
+        <p>The agent correctly identifies Helena Bonham Carter from the first document. The second document only lists her films, yet the model asserts <i>"her spouse is Tim Burton"</i> and answers.</p>
+        <p>Exact Match marks this trajectory as <span class="pill ok">Correct</span>. The spouse claim, though, is <span class="pill bad">Unsupported</span> by any evidence the agent saw. Final-answer metrics cannot tell where a trajectory loses its evidence, and an early unsupported claim can steer every later search and reasoning step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABSTRACT ============ -->
+<section class="section alt">
+  <div class="container narrow">
+    <h2 class="section-title">Abstract</h2>
+    <p class="abstract">Search-augmented reasoning models suffer from unsupported intermediate claims and fail to use available evidence, even when their final answers are correct. For step-level verification, prior works rely on stochastic LLM-generated judgments, which leave undetected intermediate reasoning errors while providing limited traceability to the justification underlying each decision. This becomes particularly problematic for step-level verification, where a missed error can propagate to subsequent retrieval and reasoning.</p>
+    <p class="abstract">We introduce <b>GraphRail</b>, a neurosymbolic verification framework that confines LLMs to structured triple extraction and performs alignment and diagnosis through explicit, deterministic rules. At each step, GraphRail evaluates three distinct axes per step: whether the evidence \(D\) covers the question requirements \(Q\) (\(Q \leftrightarrow D\)), whether the reasoning claim \(T\) addresses the question (\(Q \leftrightarrow T\)), and whether the reasoning is factually grounded in the evidence (\(D \leftrightarrow T\)). These comparisons diagnose six states: missing or unused evidence, unresolved question requirements, and grounded, unsupported, or conflicting claims. Experiments show highest recall and \(F_1\) in most settings, indicating that structured verification reliably detects reasoning errors with giving less room for error propagation. Its diagnoses also provide structural feedback that improves online settings. Thus, our approach demonstrates that restricting LLMs to structured extraction and verifying through explicit graph comparisons provide an effective and traceable alternative to open-ended generative judgment.</p>
+  </div>
+</section>
+
+<!-- ============ FAILURE MODES ============ -->
+<section class="section">
+  <div class="container">
+    <p class="eyebrow center">Failure Mode Analysis</p>
+    <h2 class="section-title center">How often do search agents go off the rails?</h2>
+    <p class="lead center narrow-text">We hand-annotated 500 Search-R1 trajectories per dataset (BM25 retriever). Even among trajectories whose <b>final answer is correct</b>, a large share contain step-level errors, most of them unsupported assertions.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="num">19.6<span>%</span></div>
+        <div class="lbl">HotpotQA</div>
+        <div class="sub">of correct-answer trajectories still contain errors</div>
+      </div>
+      <div class="stat">
+        <div class="num">55.1<span>%</span></div>
+        <div class="lbl">2WikiMultihopQA</div>
+        <div class="sub">of correct-answer trajectories still contain errors</div>
+      </div>
+      <div class="stat">
+        <div class="num">43.6<span>%</span></div>
+        <div class="lbl">MuSiQue</div>
+        <div class="sub">of correct-answer trajectories still contain errors</div>
+      </div>
+    </div>
+
+    <div class="tabs" data-tabs="failure">
+      <button class="tab active" data-target="fail-all">All samples</button>
+      <button class="tab" data-target="fail-correct">Correct final answers only</button>
+    </div>
+    <div class="table-wrap narrow-table">
+      <table class="tbl" id="fail-all">
+        <thead><tr><th></th><th>HotpotQA</th><th>2Wiki</th><th>MuSiQue</th></tr></thead>
+        <tbody>
+          <tr class="good-row"><td>No Error</td><td>45.2</td><td>17.4</td><td>6.2</td></tr>
+          <tr class="grp"><td colspan="4">Error cases</td></tr>
+          <tr><td class="lvl0">Unsupported Reasoning</td><td></td><td></td><td></td></tr>
+          <tr><td class="lvl1">Unattributed Assertion</td><td></td><td></td><td></td></tr>
+          <tr><td class="lvl2">w/ sufficient evidence</td><td>6.0</td><td>5.6</td><td>6.0</td></tr>
+          <tr class="hl"><td class="lvl2">w/o sufficient evidence</td><td>26.8</td><td>53.0</td><td>52.8</td></tr>
+          <tr><td class="lvl1">Misattribution</td><td>1.8</td><td>1.6</td><td>6.0</td></tr>
+          <tr><td class="lvl0">Search Query Failure</td><td>3.0</td><td>12.6</td><td>10.6</td></tr>
+          <tr><td class="lvl0">Hop Decomposition Failure</td><td>5.0</td><td>1.8</td><td>10.0</td></tr>
+          <tr><td class="lvl0">Decoding Failure</td><td>3.0</td><td>2.4</td><td>1.8</td></tr>
+          <tr><td class="lvl0">Others</td><td>9.2</td><td>5.6</td><td>6.6</td></tr>
+          <tr class="sep"><td>Accuracy (EM)</td><td>56.2</td><td>38.8</td><td>11.0</td></tr>
+          <tr><td>Average Model Steps</td><td>2.57</td><td>3.53</td><td>3.58</td></tr>
+        </tbody>
+      </table>
+      <table class="tbl hidden" id="fail-correct">
+        <thead><tr><th></th><th>HotpotQA</th><th>2Wiki</th><th>MuSiQue</th></tr></thead>
+        <tbody>
+          <tr class="good-row"><td>No Error</td><td>80.4</td><td>44.9</td><td>56.4</td></tr>
+          <tr class="grp"><td colspan="4">Error cases</td></tr>
+          <tr><td class="lvl0">Unsupported Reasoning</td><td></td><td></td><td></td></tr>
+          <tr><td class="lvl1">Unattributed Assertion</td><td></td><td></td><td></td></tr>
+          <tr><td class="lvl2">w/ sufficient evidence</td><td>3.2</td><td>3.6</td><td>1.8</td></tr>
+          <tr class="hl"><td class="lvl2">w/o sufficient evidence</td><td>14.9</td><td>51.5</td><td>38.2</td></tr>
+          <tr><td class="lvl1">Misattribution</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+          <tr><td class="lvl0">Search Query Failure</td><td>0.4</td><td>0.0</td><td>0.0</td></tr>
+          <tr><td class="lvl0">Hop Decomposition Failure</td><td>0.7</td><td>0.0</td><td>3.6</td></tr>
+          <tr><td class="lvl0">Decoding Failure</td><td>0.4</td><td>0.0</td><td>0.0</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">Percentage of trajectories per category. Unsupported reasoning is the dominant failure and grows with the number of model steps. <i>Misattribution</i> (a supported fact used for the wrong aspect of the question) and <i>assertions despite sufficient evidence</i> show that checking document support alone is not enough. We need to verify all three Q–D–T relations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section alt" id="method">
+  <div class="container">
+    <p class="eyebrow center">Method</p>
+    <h2 class="section-title center">Verify every step along three axes</h2>
+    <p class="lead center narrow-text">GraphRail turns the question, the evidence and the reasoning into triple graphs \(G_Q\), \(G_D\), \(G_{T_t}\). It then compares them pairwise with answer-agnostic, deterministic rules.</p>
+
+    <div class="axes">
+      <div class="axis axis-qd">
+        <div class="axis-head"><span class="kq">Q</span> ↔ <span class="kd">D</span></div>
+        <h3>Evidence support</h3>
+        <p>Have the retrieved documents covered what the question requires?</p>
+      </div>
+      <div class="axis axis-qt">
+        <div class="axis-head"><span class="kq">Q</span> ↔ <span class="kt">T</span></div>
+        <h3>Reasoning coverage</h3>
+        <p>Does the current reasoning step address the question's requirements?</p>
+      </div>
+      <div class="axis axis-dt">
+        <div class="axis-head"><span class="kd">D</span> ↔ <span class="kt">T</span></div>
+        <h3>Value consistency</h3>
+        <p>Do the values the reasoning claims agree with those in the evidence?</p>
+      </div>
+    </div>
+
+    <figure class="wide-fig">
+      <img src="static/images/figure2.png" alt="GraphRail overview: graph extractor builds question, document and reasoning graphs; Q-T, Q-D and D-T alignments yield per-requirement diagnosis" loading="lazy">
+      <figcaption><b>Overview of GraphRail.</b> Question requirements, retrieved evidence, and reasoning claims are compared through the three complementary Q–D–T graph relations, enabling answer-agnostic diagnosis of evidence support, reasoning coverage, and value consistency without relying on an LLM-as-a-judge.</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Graph extraction</h3>
+        <p>Fine-tuned compact extractors (0.5B–7B) output triples \((h, r, t)\). Unknown answer entities in the question become placeholders \(\mathrm{ENT}_k\). \(G_Q\) is built once. \(G_D\) accumulates across turns, and \(G_{T_t}\) is extracted per step.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Cross-graph alignment</h3>
+        <p>For each requirement \(q_i\), retrieve the top-\(K\) similar triples, then score each known field. Head and tail are matched in either position. Placeholders are excluded. Values recovered from accepted alignments fill \(\mathrm{ENT}_k\) for later requirements.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Joint diagnosis</h3>
+        <p>Q–D support, Q–T coverage and D–T agreement are combined into one of <b>six states</b> per requirement. An auxiliary D–T check also grounds every concrete claim in the reasoning step.</p>
+      </div>
+    </div>
+
+    <div class="eq-card">
+      <div class="eq-title">Min-gated field alignment</div>
+      $$s_h(q_i,c)=\max\{\mathrm{sim}(h_i,h_c),\,\mathrm{sim}(h_i,t_c)\},\quad s_t(q_i,c)=\max\{\mathrm{sim}(t_i,t_c),\,\mathrm{sim}(t_i,h_c)\},\quad s_r(q_i,c)=\mathrm{sim}(r_i,r_c)$$
+      $$A(q_i,c)=\min_{f\in\mathcal{F}(q_i,c)} s_f(q_i,c),\qquad c_i^{\ast}=\operatorname*{arg\,max}_{c\in\mathcal{C}_K(q_i;\,\mathcal{G}_C)} A(q_i,c),\qquad \text{accept if } A(q_i,c_i^{\ast})\ge\theta$$
+      <p class="eq-note">Taking the <b>minimum</b> over the known fields means a strong match in one field cannot hide a mismatch in another. We use BGE-large-en-v1.5 embeddings with \(K=3\) and \(\theta=0.60\).</p>
+    </div>
+
+    <h3 class="sub-title center">Six diagnostic states</h3>
+    <p class="center muted small">Rules are evaluated top to bottom, and the first state that applies is selected. Each card also shows the feedback GraphRail sends to the agent online.</p>
+    <div class="states">
+      <div class="state s-conflict">
+        <div class="state-name">CONFLICT</div>
+        <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✓</b></span><span>D–T <b>≠</b></span></div>
+        <p>D and T give conflicting values for the same unknown slot.</p>
+        <div class="fb">Feedback → reconsider the asserted claim</div>
+      </div>
+      <div class="state s-unsupported">
+        <div class="state-name">UNSUPPORTED</div>
+        <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✓</b></span><span>D–T <b>–</b></span></div>
+        <p>T addresses the requirement and asserts a concrete value with no evidence behind it.</p>
+        <div class="fb">Feedback → reconsider the asserted claim</div>
+      </div>
+      <div class="state s-grounded">
+        <div class="state-name">GROUNDED</div>
+        <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✓</b></span><span>D–T <b>=</b>/–</span></div>
+        <p>D supports the requirement and T addresses it. Any shared slot values agree.</p>
+        <div class="fb">No corrective feedback needed</div>
+      </div>
+      <div class="state s-unused">
+        <div class="state-name">UNUSED</div>
+        <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✗</b></span><span>D–T <b>–</b></span></div>
+        <p>D supports the requirement, but T does not address it.</p>
+        <div class="fb">Feedback → use the available evidence</div>
+      </div>
+      <div class="state s-open">
+        <div class="state-name">OPEN</div>
+        <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✓</b></span><span>D–T <b>–</b></span></div>
+        <p>T addresses the requirement but leaves the slot unresolved without asserting a value.</p>
+        <div class="fb">Feedback → retrieve more evidence</div>
+      </div>
+      <div class="state s-missing">
+        <div class="state-name">MISSING</div>
+        <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✗</b></span><span>D–T <b>–</b></span></div>
+        <p>D gives no support for the requirement, and T does not address it.</p>
+        <div class="fb">Feedback → retrieve more evidence</div>
+      </div>
+    </div>
+
+    <div class="modes">
+      <div class="mode">
+        <div class="mode-tag">Offline</div>
+        <h3>Trajectory audit</h3>
+        <p>A claim at turn \(t\) is grounded only against \(G_{D&lt;t}\), the evidence available <i>before</i> that step. Later evidence cannot retroactively justify an earlier claim. A trajectory is flagged if any step is <span class="chip c-unsupported">Unsupported</span> or <span class="chip c-conflict">Conflict</span>, or if any requirement is still <span class="chip c-missing">Missing</span> at the end.</p>
+      </div>
+      <div class="mode">
+        <div class="mode-tag">Online</div>
+        <h3>Structural feedback</h3>
+        <p>Each step is checked against \(G_{D\le t}\), and the diagnosis is returned <i>before</i> the agent's next action. Each state maps to a predefined template that is appended to the next input. The template steers the agent without generating or overriding its search and reasoning.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <b>No LLM-as-a-judge.</b> In GraphRail the LLM's only job is structured graph extraction. It never assesses correctness or writes open-ended judgments. Every diagnosis can be traced back to an explicit graph comparison.
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section" id="results">
+  <div class="container">
+    <p class="eyebrow center">Results</p>
+    <h2 class="section-title center">Recall-first, stable, and useful online</h2>
+
+    <div class="stats four">
+      <div class="stat"><div class="num">98.4</div><div class="lbl">Best F<sub>6</sub></div><div class="sub">Search-R1 · MuSiQue · 4B extractor</div></div>
+      <div class="stat"><div class="num">9 / 9</div><div class="lbl">Settings won</div><div class="sub">Highest F<sub>6</sub> on every framework–dataset pair</div></div>
+      <div class="stat"><div class="num">+7.6</div><div class="lbl">EM gain online</div><div class="sub">Search-R1 · 2Wiki: 38.8 → 46.4</div></div>
+      <div class="stat"><div class="num">±0.2</div><div class="lbl">F<sub>6</sub> std. dev.</div><div class="sub">vs. up to ±7.9 for generative verifiers</div></div>
+    </div>
+
+    <!-- Offline -->
+    <div class="result-block">
+      <p class="eyebrow">Finding 1 · Offline verification</p>
+      <h3>GraphRail catches the errors that generative judges miss</h3>
+      <p>We evaluate trajectory-level error detection against human labels and prioritize <b>recall</b>: a missed error lets unsupported claims steer later retrieval. We also report F<sub>6</sub>, which weights recall heavily but still penalizes false positives. Baselines judge each step from \((Q, D_{&lt;t}, T_t)\). Even the <b>0.5B</b> extractor beats every generative baseline in F<sub>6</sub> on all nine settings.</p>
+
+      <div class="tabs" data-tabs="offline">
+        <button class="tab active" data-target="off-sr1">Search-R1</button>
+        <button class="tab" data-target="off-res">ReSearch</button>
+        <button class="tab" data-target="off-react">ReAct</button>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl results" id="off-sr1">
+          <thead>
+            <tr><th rowspan="2">Verifier</th><th rowspan="2">Size</th><th colspan="4">HotpotQA</th><th colspan="4">2WikiMultihopQA</th><th colspan="4">MuSiQue</th></tr>
+            <tr><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td rowspan="3">GraphRail (Ours)</td><td>0.5B</td><td>56.0</td><td>90.1</td><td>69.1</td><td>88.6</td><td>86.3</td><td><u>90.1</u></td><td>88.2</td><td><u>90.0</u></td><td>94.4</td><td><u>97.2</u></td><td><u>95.8</u></td><td><u>97.1</u></td></tr>
+            <tr class="ours"><td>4B</td><td>58.1</td><td><b>96.0</b></td><td><b>72.4</b></td><td><b>94.3</b></td><td>87.4</td><td><b>90.8</b></td><td><u>89.1</u></td><td><b>90.7</b></td><td>94.3</td><td><b>98.5</b></td><td><b>96.4</b></td><td><b>98.4</b></td></tr>
+            <tr class="ours"><td>7B</td><td>57.7</td><td><u>95.3</u></td><td><u>71.9</u></td><td><u>93.7</u></td><td>87.1</td><td><u>90.1</u></td><td>88.6</td><td><u>90.0</u></td><td>94.6</td><td>96.8</td><td>95.7</td><td>96.7</td></tr>
+            <tr><td>Self-RAG</td><td>7B</td><td>66.5</td><td>60.9</td><td>63.6</td><td>61.0</td><td>87.4</td><td>78.9</td><td>82.9</td><td>79.1</td><td>95.6</td><td>87.0</td><td>91.1</td><td>87.2</td></tr>
+            <tr><td>IBM-Granite</td><td>8B</td><td><u>73.9</u></td><td>63.1</td><td>68.1</td><td>63.4</td><td><u>92.3</u></td><td>86.7</td><td><b>89.4</b></td><td>86.8</td><td><u>97.1</u></td><td>79.7</td><td>87.5</td><td>80.1</td></tr>
+            <tr><td>GPT-4.1-mini</td><td>–</td><td><b>82.8</b></td><td>56.2</td><td>67.0</td><td>56.7</td><td><b>97.0</b></td><td>62.2</td><td>75.8</td><td>62.8</td><td><b>98.0</b></td><td>61.2</td><td>75.3</td><td>61.8</td></tr>
+          </tbody>
+        </table>
+        <table class="tbl results hidden" id="off-res">
+          <thead>
+            <tr><th rowspan="2">Verifier</th><th rowspan="2">Size</th><th colspan="4">HotpotQA</th><th colspan="4">2WikiMultihopQA</th><th colspan="4">MuSiQue</th></tr>
+            <tr><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td rowspan="3">GraphRail (Ours)</td><td>0.5B</td><td>48.4</td><td>85.4</td><td>61.8</td><td>83.7</td><td>80.8</td><td>87.4</td><td><u>84.0</u></td><td><u>87.2</u></td><td>87.1</td><td>93.3</td><td>90.1</td><td>93.1</td></tr>
+            <tr class="ours"><td>4B</td><td>48.9</td><td><u>87.1</u></td><td><u>62.7</u></td><td><u>85.3</u></td><td>80.5</td><td>86.8</td><td>83.6</td><td>86.6</td><td>87.6</td><td><b>95.6</b></td><td><b>91.4</b></td><td><b>95.4</b></td></tr>
+            <tr class="ours"><td>7B</td><td>49.4</td><td><b>88.0</b></td><td><b>63.3</b></td><td><b>86.2</b></td><td>82.1</td><td><b>88.7</b></td><td><b>85.3</b></td><td><b>88.5</b></td><td>87.8</td><td><u>94.7</u></td><td><u>91.1</u></td><td><u>94.5</u></td></tr>
+            <tr><td>Self-RAG</td><td>7B</td><td>53.2</td><td>74.7</td><td>61.7</td><td>73.9</td><td>78.0</td><td>84.7</td><td>81.2</td><td>84.5</td><td>89.0</td><td>89.4</td><td>89.2</td><td>89.4</td></tr>
+            <tr><td>IBM-Granite</td><td>8B</td><td><u>61.9</u></td><td>57.9</td><td>59.8</td><td>58.0</td><td><u>88.1</u></td><td>77.7</td><td>82.6</td><td>77.9</td><td><u>89.7</u></td><td>76.5</td><td>82.6</td><td>76.8</td></tr>
+            <tr><td>GPT-4.1-mini</td><td>–</td><td><b>80.4</b></td><td>31.8</td><td>45.6</td><td>32.3</td><td><b>92.0</b></td><td>46.2</td><td>61.5</td><td>46.8</td><td><b>95.6</b></td><td>44.9</td><td>61.1</td><td>45.6</td></tr>
+          </tbody>
+        </table>
+        <table class="tbl results hidden" id="off-react">
+          <thead>
+            <tr><th rowspan="2">Verifier</th><th rowspan="2">Size</th><th colspan="4">HotpotQA</th><th colspan="4">2WikiMultihopQA</th><th colspan="4">MuSiQue</th></tr>
+            <tr><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th><th>P</th><th>R</th><th>F<sub>1</sub></th><th>F<sub>6</sub></th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td rowspan="3">GraphRail (Ours)</td><td>0.5B</td><td>63.6</td><td>87.7</td><td>73.7</td><td>86.8</td><td>81.1</td><td>85.6</td><td>83.3</td><td>85.5</td><td>96.4</td><td><u>94.8</u></td><td><u>95.6</u></td><td><u>94.8</u></td></tr>
+            <tr class="ours"><td>4B</td><td>65.0</td><td><b>93.4</b></td><td><u>76.6</u></td><td><b>92.3</b></td><td><u>81.9</u></td><td><b>89.1</b></td><td><b>85.3</b></td><td><b>88.9</b></td><td>96.4</td><td>94.6</td><td>95.5</td><td>94.6</td></tr>
+            <tr class="ours"><td>7B</td><td><u>65.6</u></td><td><u>92.8</u></td><td><b>76.8</b></td><td><u>91.8</u></td><td>81.6</td><td><u>86.6</u></td><td><u>84.0</u></td><td><u>86.5</u></td><td>96.5</td><td><b>96.7</b></td><td><b>96.6</b></td><td><b>96.7</b></td></tr>
+            <tr><td>Self-RAG</td><td>7B</td><td>62.8</td><td>47.8</td><td>54.3</td><td>48.1</td><td>77.2</td><td>65.1</td><td>70.6</td><td>65.4</td><td>96.3</td><td>69.6</td><td>80.8</td><td>70.1</td></tr>
+            <tr><td>IBM-Granite</td><td>8B</td><td><u>65.6</u></td><td>46.2</td><td>54.2</td><td>46.6</td><td>80.8</td><td>63.0</td><td>70.8</td><td>63.4</td><td><u>97.7</u></td><td>60.5</td><td>74.7</td><td>61.1</td></tr>
+            <tr><td>GPT-4.1-mini</td><td>–</td><td><b>85.2</b></td><td>38.1</td><td>52.6</td><td>38.7</td><td><b>91.3</b></td><td>45.1</td><td>60.3</td><td>45.7</td><td><b>99.6</b></td><td>47.0</td><td>63.8</td><td>47.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Offline verification. P / R / F<sub>1</sub> / F<sub>6</sub> = precision, recall, F<sub>β</sub> with β = 1, 6. Graph extractors: Qwen2.5-0.5B-Instruct, Qwen3-4B-Instruct-2507 and Qwen2.5-7B-Instruct. <b>Bold</b> marks the best result and <u>underline</u> the second best.</p>
+    </div>
+
+    <!-- Online -->
+    <div class="result-block">
+      <p class="eyebrow">Finding 2 · Online feedback</p>
+      <h3>Structural feedback steers agents back on the rails</h3>
+      <p>When agents receive GraphRail's state-specific feedback, Search-R1 improves on every dataset and ReSearch gains on HotpotQA and 2Wiki. Few-shot ReAct with a 7B backbone has trouble absorbing feedback while keeping the interaction format. With a <b>GPT-OSS-20B</b> backbone the gains return on all three datasets. Feedback works best with agents trained via RL or with larger backbones.</p>
+
+      <div class="tabs" data-tabs="online">
+        <button class="tab active" data-target="on-sr1">Search-R1</button>
+        <button class="tab" data-target="on-res">ReSearch</button>
+        <button class="tab" data-target="on-react7">ReAct (7B)</button>
+        <button class="tab" data-target="on-react20">ReAct (20B)</button>
+      </div>
+      <div class="online-grid">
+        <div id="online-chart" class="chart" aria-label="Exact Match by dataset, vanilla vs GraphRail feedback"></div>
+        <div class="table-wrap">
+          <table class="tbl results compact" id="online-table">
+            <thead><tr><th>Setting</th><th colspan="2">HotpotQA</th><th colspan="2">2Wiki</th><th colspan="2">MuSiQue</th></tr>
+            <tr><th></th><th>EM</th><th>F1</th><th>EM</th><th>F1</th><th>EM</th><th>F1</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="caption">Final-answer EM / F1 with and without GraphRail feedback. The chart shows EM for the vanilla agent next to the best GraphRail extractor. The table lists all extractors (<b>bold</b> = best, <u>underline</u> = second best).</p>
+    </div>
+
+    <!-- Robustness & Latency -->
+    <div class="result-block">
+      <p class="eyebrow">Finding 3 · Robustness &amp; cost</p>
+      <h3>Deterministic rules make verification stable</h3>
+      <p>Over five seeds at temperatures 0.5 and 1.0, GraphRail's F<sub>6</sub> standard deviation stays within <b>0.2–0.8</b> points. Generative verifiers vary by <b>1.5–7.9</b>, mostly in recall. Extracting explicit graphs costs about 1.5K decoded tokens per trajectory. Still, the 0.5B extractor needs only <b>~1.2 s</b> per trajectory while beating every baseline in F<sub>6</sub>.</p>
+
+      <div class="two-col">
+        <div class="table-wrap">
+          <table class="tbl results compact">
+            <thead>
+              <tr><th>Method</th><th>Precision</th><th>Recall</th><th>F<sub>6</sub></th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp"><td colspan="4">Temperature = 1.0</td></tr>
+              <tr class="ours"><td>Ours (0.5B)</td><td>79.1 <span class="pm">±0.3</span></td><td>93.4 <span class="pm">±0.8</span></td><td>92.8 <span class="pm">±0.8</span></td></tr>
+              <tr class="ours"><td>Ours (4B)</td><td>79.1 <span class="pm">±0.2</span></td><td><b>94.0</b> <span class="pm">±0.4</span></td><td><b>93.4</b> <span class="pm">±0.4</span></td></tr>
+              <tr class="ours"><td>Ours (7B)</td><td>79.8 <span class="pm">±0.3</span></td><td><u>93.9</u> <span class="pm">±0.4</span></td><td><u>93.3</u> <span class="pm">±0.4</span></td></tr>
+              <tr><td>Self-RAG (7B)</td><td><u>83.9</u> <span class="pm">±1.4</span></td><td>71.3 <span class="pm bad">±8.1</span></td><td>71.6 <span class="pm bad">±7.9</span></td></tr>
+              <tr><td>IBM-Granite (8B)</td><td><b>88.4</b> <span class="pm">±1.1</span></td><td>75.7 <span class="pm bad">±3.3</span></td><td>75.4 <span class="pm bad">±3.6</span></td></tr>
+              <tr class="grp"><td colspan="4">Temperature = 0.5</td></tr>
+              <tr class="ours"><td>Ours (0.5B)</td><td>79.1 <span class="pm">±0.4</span></td><td>92.7 <span class="pm">±0.5</span></td><td>92.2 <span class="pm">±0.5</span></td></tr>
+              <tr class="ours"><td>Ours (4B)</td><td>79.4 <span class="pm">±0.1</span></td><td><b>94.4</b> <span class="pm">±0.2</span></td><td><b>93.8</b> <span class="pm">±0.2</span></td></tr>
+              <tr class="ours"><td>Ours (7B)</td><td>80.0 <span class="pm">±0.2</span></td><td><u>93.7</u> <span class="pm">±0.4</span></td><td><u>93.1</u> <span class="pm">±0.4</span></td></tr>
+              <tr><td>Self-RAG (7B)</td><td><u>83.7</u> <span class="pm">±0.7</span></td><td>73.4 <span class="pm bad">±3.9</span></td><td>73.7 <span class="pm bad">±3.8</span></td></tr>
+              <tr><td>IBM-Granite (8B)</td><td><b>87.6</b> <span class="pm">±1.9</span></td><td>76.2 <span class="pm">±1.6</span></td><td>76.4 <span class="pm">±1.5</span></td></tr>
+            </tbody>
+          </table>
+          <p class="caption">Uncertainty robustness (Search-R1, averaged over three datasets, mean ± std over five seeds).</p>
+        </div>
+        <div class="table-wrap">
+          <table class="tbl results compact">
+            <thead><tr><th>Method</th><th>Hotpot</th><th>2Wiki</th><th>MuSiQue</th><th>Decode tokens</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>Ours (0.5B)</td><td>1.18s</td><td>1.28s</td><td>1.19s</td><td>1,503</td></tr>
+              <tr class="ours"><td>Ours (4B)</td><td>3.11s</td><td>3.43s</td><td>3.17s</td><td>1,531</td></tr>
+              <tr class="ours"><td>Ours (7B)</td><td>4.13s</td><td>4.59s</td><td>4.18s</td><td>1,532</td></tr>
+              <tr><td>Self-RAG (7B)</td><td>0.26s</td><td>0.35s</td><td>0.33s</td><td>163</td></tr>
+              <tr><td>IBM-Granite (8B)</td><td>0.17s</td><td>0.20s</td><td>0.21s</td><td>3</td></tr>
+              <tr><td>GPT-4.1-mini</td><td>2.28s</td><td>2.83s</td><td>3.14s</td><td>53</td></tr>
+            </tbody>
+          </table>
+          <p class="caption">Average offline latency per trajectory and decoded tokens. Warmed-up vLLM server with a single client. GraphRail's latency includes graph extraction and verification.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONCLUSION ============ -->
+<section class="section alt">
+  <div class="container narrow">
+    <h2 class="section-title">Conclusion</h2>
+    <p>Effective step-level error detection does not need a large model to judge reasoning. Accurate <b>structured extraction</b> combined with <b>explicit verification criteria</b> is a competitive and traceable alternative. Across three multi-hop QA benchmarks and three search frameworks, GraphRail achieves strong recall and F<sub>6</sub>, even with compact extractors. Separating learned extraction from rule-based diagnosis keeps the results stable. In several online settings the same diagnoses also help subsequent reasoning, which connects step-level evaluation with practical feedback.</p>
+    <p class="muted small"><b>Limitations.</b> Verification can still be affected by extraction errors. Alignment does not guarantee directionality for asymmetric relations, though supplementary experiments show limited impact. Generating graphs adds latency in exchange for traceable diagnoses. Online benefits may vary with model scale, and small few-shot backbones may struggle to use feedback while following the interaction format.</p>
+  </div>
+</section>
+
+<!-- ============ BIBTEX ============ -->
+<section class="section" id="bibtex">
+  <div class="container narrow">
+    <h2 class="section-title">BibTeX</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bib-text">@inproceedings{jeon2027graphrail,
+  title     = {Where Search Agents Go Off the Rails: Graph-Grounded Step Level Verification},
+  author    = {Jeon, Hyeseo and Yoo, Seonho and Lee, Jay-Yoon},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container narrow center">
+    <p>Contact: <a href="mailto:doupari@snu.ac.kr">doupari@snu.ac.kr</a> · <a href="mailto:leoyoo2004@korea.ac.kr">leoyoo2004@korea.ac.kr</a> · <a href="mailto:lee.jayyoon@snu.ac.kr">lee.jayyoon@snu.ac.kr</a></p>
+    <p class="muted small">This work was supported in part by NRF, IITP and KISTI grants funded by the Korea government (MSIT). See the paper for full acknowledgments.</p>
+  </div>
+</footer>
+
+<script src="static/js/main.js"></script>
+</body>
+</html>

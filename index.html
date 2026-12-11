@@ -105,7 +105,7 @@
   <div class="container">
     <p class="eyebrow center">Failure Mode Analysis</p>
     <h2 class="section-title center">How often do search agents go off the rails?</h2>
-    <p class="lead center narrow-text">We hand-annotated 500 Search-R1 trajectories per dataset (BM25 retriever). Even among trajectories whose <b>final answer is correct</b>, a large share contain step-level errors, most of them unsupported assertions.</p>
+    <p class="lead center narrow-text">Even among trajectories whose <b>final answer is correct</b>, a large share contain step-level errors, most of them unsupported assertions.</p>
 
     <div class="stats">
       <div class="stat">
@@ -163,7 +163,7 @@
           <tr><td class="lvl0">Decoding Failure</td><td>0.4</td><td>0.0</td><td>0.0</td></tr>
         </tbody>
       </table>
-      <p class="caption">Percentage of trajectories per category. Unsupported reasoning is the dominant failure and grows with the number of model steps. <i>Misattribution</i> (a supported fact used for the wrong aspect of the question) and <i>assertions despite sufficient evidence</i> show that checking document support alone is not enough. We need to verify all three Q–D–T relations.</p>
+      <p class="caption">Percentage of trajectories per category (%).</p>
     </div>
   </div>
 </section>
@@ -195,7 +195,7 @@
 
     <figure class="wide-fig">
       <img src="static/images/figure2.png" alt="GraphRail overview: graph extractor builds question, document and reasoning graphs; Q-T, Q-D and D-T alignments yield per-requirement diagnosis" loading="lazy">
-      <figcaption><b>Overview of GraphRail.</b> Question requirements, retrieved evidence, and reasoning claims are compared through the three complementary Q–D–T graph relations, enabling answer-agnostic diagnosis of evidence support, reasoning coverage, and value consistency without relying on an LLM-as-a-judge.</figcaption>
+      <figcaption><b>Overview of GraphRail.</b> Question requirements, retrieved evidence, and reasoning claims are compared through the three complementary Q–D–T graph relations without relying on an LLM-as-a-judge.</figcaption>
     </figure>
 
     <div class="steps">
@@ -218,49 +218,64 @@
 
     <div class="eq-card">
       <div class="eq-title">Min-gated field alignment</div>
-      $$s_h(q_i,c)=\max\{\mathrm{sim}(h_i,h_c),\,\mathrm{sim}(h_i,t_c)\},\quad s_t(q_i,c)=\max\{\mathrm{sim}(t_i,t_c),\,\mathrm{sim}(t_i,h_c)\},\quad s_r(q_i,c)=\mathrm{sim}(r_i,r_c)$$
-      $$A(q_i,c)=\min_{f\in\mathcal{F}(q_i,c)} s_f(q_i,c),\qquad c_i^{\ast}=\operatorname*{arg\,max}_{c\in\mathcal{C}_K(q_i;\,\mathcal{G}_C)} A(q_i,c),\qquad \text{accept if } A(q_i,c_i^{\ast})\ge\theta$$
-      <p class="eq-note">Taking the <b>minimum</b> over the known fields means a strong match in one field cannot hide a mismatch in another. We use BGE-large-en-v1.5 embeddings with \(K=3\) and \(\theta=0.60\).</p>
+      <div class="eq-row">
+        <div class="eq">$$s_h(q_i,c)=\max\{\mathrm{sim}(h_i,h_c),\,\mathrm{sim}(h_i,t_c)\}$$</div>
+        <p>The requirement's <b>head</b> entity is matched against both the head and the tail of candidate \(c\), so a reversed head–tail order still aligns.</p>
+      </div>
+      <div class="eq-row">
+        <div class="eq">$$s_t(q_i,c)=\max\{\mathrm{sim}(t_i,t_c),\,\mathrm{sim}(t_i,h_c)\}$$</div>
+        <p>The <b>tail</b> entity is matched the same way, taking the higher of the two similarities.</p>
+      </div>
+      <div class="eq-row">
+        <div class="eq">$$s_r(q_i,c)=\mathrm{sim}(r_i,r_c)$$</div>
+        <p>The <b>relation</b> is compared directly, which keeps the predicate consistent.</p>
+      </div>
+      <div class="eq-row">
+        <div class="eq">$$A(q_i,c)=\min_{f\in\mathcal{F}(q_i,c)} s_f(q_i,c)$$</div>
+        <p>The alignment score is the <b>minimum</b> over the known fields \(\mathcal{F}\). Every field must match, so a strong match in one field cannot hide a mismatch in another. Unresolved placeholders \(\mathrm{ENT}_k\) are left out.</p>
+      </div>
+      <div class="eq-row">
+        <div class="eq">$$c_i^{\ast}=\operatorname*{arg\,max}_{c\in\mathcal{C}_K(q_i;\,\mathcal{G}_C)} A(q_i,c)$$</div>
+        <p>Among the top-\(K\) semantically similar candidates from \(G_D\) or \(G_{T_t}\), the highest-scoring triple is selected.</p>
+      </div>
+      <div class="eq-row">
+        <div class="eq">$$A(q_i,c_i^{\ast})\ge\theta$$</div>
+        <p>The alignment is <b>accepted</b> only above the threshold. A value it recovers fills the shared placeholder in later requirements.</p>
+      </div>
     </div>
 
     <h3 class="sub-title center">Six diagnostic states</h3>
-    <p class="center muted small">Rules are evaluated top to bottom, and the first state that applies is selected. Each card also shows the feedback GraphRail sends to the agent online.</p>
+    <p class="center muted small">Rules are evaluated top to bottom, and the first state that applies is selected.</p>
     <div class="states">
       <div class="state s-conflict">
         <div class="state-name">CONFLICT</div>
         <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✓</b></span><span>D–T <b>≠</b></span></div>
         <p>D and T give conflicting values for the same unknown slot.</p>
-        <div class="fb">Feedback → reconsider the asserted claim</div>
       </div>
       <div class="state s-unsupported">
         <div class="state-name">UNSUPPORTED</div>
         <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✓</b></span><span>D–T <b>–</b></span></div>
         <p>T addresses the requirement and asserts a concrete value with no evidence behind it.</p>
-        <div class="fb">Feedback → reconsider the asserted claim</div>
       </div>
       <div class="state s-grounded">
         <div class="state-name">GROUNDED</div>
         <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✓</b></span><span>D–T <b>=</b>/–</span></div>
         <p>D supports the requirement and T addresses it. Any shared slot values agree.</p>
-        <div class="fb">No corrective feedback needed</div>
       </div>
       <div class="state s-unused">
         <div class="state-name">UNUSED</div>
         <div class="sig"><span>Q–D <b>✓</b></span><span>Q–T <b>✗</b></span><span>D–T <b>–</b></span></div>
         <p>D supports the requirement, but T does not address it.</p>
-        <div class="fb">Feedback → use the available evidence</div>
       </div>
       <div class="state s-open">
         <div class="state-name">OPEN</div>
         <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✓</b></span><span>D–T <b>–</b></span></div>
         <p>T addresses the requirement but leaves the slot unresolved without asserting a value.</p>
-        <div class="fb">Feedback → retrieve more evidence</div>
       </div>
       <div class="state s-missing">
         <div class="state-name">MISSING</div>
         <div class="sig"><span>Q–D <b>✗</b></span><span>Q–T <b>✗</b></span><span>D–T <b>–</b></span></div>
         <p>D gives no support for the requirement, and T does not address it.</p>
-        <div class="fb">Feedback → retrieve more evidence</div>
       </div>
     </div>
 
@@ -278,7 +293,7 @@
     </div>
 
     <div class="callout">
-      <b>No LLM-as-a-judge.</b> In GraphRail the LLM's only job is structured graph extraction. It never assesses correctness or writes open-ended judgments. Every diagnosis can be traced back to an explicit graph comparison.
+      <b>No LLM-as-a-judge.</b> The LLM <b>only extracts graphs</b>. It <b>never judges</b> whether reasoning is correct. Every diagnosis comes from <b>deterministic rules</b> and is <b>traceable</b> to an explicit graph comparison.
     </div>
   </div>
 </section>
@@ -288,13 +303,6 @@
   <div class="container">
     <p class="eyebrow center">Results</p>
     <h2 class="section-title center">Recall-first, stable, and useful online</h2>
-
-    <div class="stats four">
-      <div class="stat"><div class="num">98.4</div><div class="lbl">Best F<sub>6</sub></div><div class="sub">Search-R1 · MuSiQue · 4B extractor</div></div>
-      <div class="stat"><div class="num">9 / 9</div><div class="lbl">Settings won</div><div class="sub">Highest F<sub>6</sub> on every framework–dataset pair</div></div>
-      <div class="stat"><div class="num">+7.6</div><div class="lbl">EM gain online</div><div class="sub">Search-R1 · 2Wiki: 38.8 → 46.4</div></div>
-      <div class="stat"><div class="num">±0.2</div><div class="lbl">F<sub>6</sub> std. dev.</div><div class="sub">vs. up to ±7.9 for generative verifiers</div></div>
-    </div>
 
     <!-- Offline -->
     <div class="result-block">
@@ -376,7 +384,7 @@
           </table>
         </div>
       </div>
-      <p class="caption">Final-answer EM / F1 with and without GraphRail feedback. The chart shows EM for the vanilla agent next to the best GraphRail extractor. The table lists all extractors (<b>bold</b> = best, <u>underline</u> = second best).</p>
+      <p class="caption">Final-answer EM / F1 with and without GraphRail feedback (<b>bold</b> = best, <u>underline</u> = second best).</p>
     </div>
 
     <!-- Robustness & Latency -->
@@ -455,7 +463,6 @@
 <footer class="footer">
   <div class="container narrow center">
     <p>Contact: <a href="mailto:doupari@snu.ac.kr">doupari@snu.ac.kr</a> · <a href="mailto:leoyoo2004@korea.ac.kr">leoyoo2004@korea.ac.kr</a> · <a href="mailto:lee.jayyoon@snu.ac.kr">lee.jayyoon@snu.ac.kr</a></p>
-    <p class="muted small">This work was supported in part by NRF, IITP and KISTI grants funded by the Korea government (MSIT). See the paper for full acknowledgments.</p>
   </div>
 </footer>
 
